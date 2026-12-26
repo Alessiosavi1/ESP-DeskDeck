@@ -4,7 +4,18 @@
 
 ESP-DeskDeck è un'alternativa fai-da-te ai macro-pad commerciali. Funge sia da **display informativo ambientale** (meteo in tempo reale su OLED) che da **macro-pad wireless a 4 tasti** configurabili via web.
 
+## Star History
+
+<a href="https://www.star-history.com/?repos=alessiosavi1%2Fesp-deskdeck&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=alessiosavi1/esp-deskdeck&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=alessiosavi1/esp-deskdeck&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=alessiosavi1/esp-deskdeck&type=date&legend=top-left" />
+ </picture>
+</a>
+
 ## Features
+
 
 - ☁️ **Meteo real-time** via Open-Meteo API su OLED 128×32
 - 🎮 **4 tasti macro wireless** configurabili (media, shortcut, URL)
