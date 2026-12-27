@@ -163,4 +163,4 @@ Le route `/` e `/tasti` servono la stessa pagina gzip dalla flash. La dashboard 
 
 ## Licenza
 
-Copyright © 2026 Alessio Savinelli. Tutti i diritti riservati.
+ESP-DeskDeck è distribuito con [licenza MIT](LICENSE). Copyright © 2026 Alessio Savinelli.
