@@ -1,8 +1,10 @@
-# ESP-DeskDeck v3
+# ESP-DeskDeck v3.0.1
 
 > **Minimal Premium** · Macro-pad fai-da-te con quattro tasti e display meteo su ESP32-C3 Mini.
 
 ESP-DeskDeck è un'alternativa fai-da-te ai macro-pad commerciali. Funge sia da **display informativo ambientale** (meteo in tempo reale su OLED) che da **macro-pad wireless a 4 tasti** configurabili via web.
+
+**[Scarica lo sketch per Arduino IDE](https://github.com/Alessiosavi1/ESP-DeskDeck/releases/download/v3.0.1/ESP-DeskDeck-v3.0.1-Arduino-IDE.zip)** · [Progetto completo con script PC e PlatformIO](https://github.com/Alessiosavi1/ESP-DeskDeck/archive/refs/tags/v3.0.1.zip)
 
 ## Star History
 
@@ -43,11 +45,21 @@ ESP-DeskDeck è un'alternativa fai-da-te ai macro-pad commerciali. Funge sia da 
 | Tasto 3 | GPIO 2 |
 | Tasto 4 | GPIO 3 |
 
-## Setup Rapido
+## Installazione
 
-### 1. Firmware (PlatformIO — raccomandato)
+### 1. Firmware con Arduino IDE
 
-Apri un terminale nella cartella che contiene `platformio.ini`. Usa Python 3.10 o successivo, preferibilmente in un ambiente virtuale. Per collegare la scheda alla rete domestica, sostituisci i segnaposto `ssid_casa` e `pass_casa` in `ESP32_Meteo_C3_IP_Version9.ino` solo nella tua copia locale. Evita di pubblicare le credenziali o i binari che le contengono.
+1. Estrai lo ZIP e apri [ESP32_Meteo_C3_IP_Version9.ino](ESP32_Meteo_C3_IP_Version9/ESP32_Meteo_C3_IP_Version9.ino) nella cartella **ESP32_Meteo_C3_IP_Version9**. Lascia `deskdeck_ui.h` accanto allo sketch. Contiene l’interfaccia web già compressa.
+2. Nel Gestore schede installa **esp32 di Espressif Systems** e seleziona **ESP32C3 Dev Module**. La versione verificata è la 3.3.12 con flash da 4 MB e schema di partizione predefinito con OTA.
+3. Dal Gestore librerie installa **Adafruit GFX Library**, **Adafruit SSD1306**, **Adafruit BusIO** e **ArduinoJson** 7. Il pacchetto della scheda include ArduinoOTA.
+4. Imposta `ssid_casa` e `pass_casa` nello sketch locale. Evita di pubblicare le credenziali o i binari che le contengono.
+5. Seleziona **Verifica** per compilare. Per la prima installazione collega la scheda via USB, seleziona la porta e premi **Carica**.
+
+Lo ZIP Arduino IDE contiene lo sketch, l’interfaccia e la licenza. Gli script Python, OTA Tool per Windows e i sorgenti web sono nel progetto completo.
+
+#### Alternativa con PlatformIO
+
+Configura il Wi-Fi nello stesso sketch. Apri un terminale nella cartella del progetto completo che contiene `platformio.ini`. Usa Python 3.10 o successivo, preferibilmente in un ambiente virtuale.
 
 ```bash
 # Installa PlatformIO e compila senza caricare sulla scheda
@@ -57,8 +69,6 @@ pio run -e esp32-c3-dev
 # Solo per la prima installazione via USB, con la scheda collegata
 pio run -e esp32-c3-dev --target upload
 ```
-
-Oppure con Arduino IDE: apri `ESP32_Meteo_C3_IP_Version9.ino`, modifica SSID/password, carica.
 
 ### 2. Script PC
 
@@ -139,7 +149,7 @@ Le immagini mostrano l’interfaccia in Chromium con risposte simulate del dispo
 
 ### Sviluppo e verifica
 
-Lo sketch nella radice contiene il firmware. `src/main.cpp` lo include per PlatformIO. I due profili usano la piattaforma Espressif32 6.12.0. La pagina HTML, CSS e JavaScript è in `web/index.html`. Dopo una modifica rigenera e includi anche `deskdeck_ui.h`, usato sia da PlatformIO sia da Arduino IDE.
+Arduino IDE e PlatformIO condividono lo sketch nella cartella `ESP32_Meteo_C3_IP_Version9/`. Il file `src/main.cpp` lo include per i due profili PlatformIO, entrambi su Espressif32 6.12.0. Dopo una modifica a `web/index.html` rigenera e includi anche `ESP32_Meteo_C3_IP_Version9/deskdeck_ui.h`.
 
 ```bash
 python web/pack.py

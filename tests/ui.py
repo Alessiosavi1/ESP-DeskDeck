@@ -8,7 +8,7 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright
 
 html = Path("web/index.html").read_bytes()
-payload = Path("deskdeck_ui.h").read_text().split("{", 1)[1]
+payload = Path("ESP32_Meteo_C3_IP_Version9/deskdeck_ui.h").read_text().split("{", 1)[1]
 assert gzip.decompress(bytes(map(int, re.findall(r"\d+", payload)))) == html
 
 weather = dict(citta="Roma", temp=24, weathercode=0, windspeed_kmh=12, humidity=48,
