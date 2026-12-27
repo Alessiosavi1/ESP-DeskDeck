@@ -133,10 +133,11 @@ void aggiornaDisplay() { (modalitaAttuale == METEO) ? mostraMeteo() : mostraOra(
 
 bool trovaCoordinate(const String& citta) {
   mostraMessaggio("Ricerca...", citta);
+  WiFiClient client;
   HTTPClient http;
   String url = "http://geocoding-api.open-meteo.com/v1/search?name=" + citta + "&count=1&language=it";
   url.replace(" ", "+");
-  http.begin(url);
+  http.begin(client, url);
   http.setTimeout(15000);
 
   bool trovato = false;
@@ -180,11 +181,12 @@ void prendiMeteo() {
   if (WiFi.status() != WL_CONNECTED) return;
   mostraMessaggio("Aggiorno...", cittaNome);
 
+  WiFiClient client;
   HTTPClient http;
   String url = "http://api.open-meteo.com/v1/forecast?latitude=" + lat +
                "&longitude=" + lon +
                "&current_weather=true&hourly=relativehumidity_2m,visibility&timezone=auto";
-  http.begin(url);
+  http.begin(client, url);
   http.setTimeout(15000);
 
   int code = http.GET();
