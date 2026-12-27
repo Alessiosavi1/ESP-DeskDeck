@@ -4,6 +4,8 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 data = gzip.compress((root / "index.html").read_bytes(), compresslevel=9, mtime=0)
+# Keep the original gzip OS marker (Unix) across Python versions and hosts.
+data = data[:9] + b"\x03" + data[10:]
 rows = [
     "  " + ", ".join(map(str, data[i:i+24])) + ","
     for i in range(0, len(data), 24)
@@ -13,5 +15,6 @@ rows = [
     "#pragma once\nstatic const uint8_t DESKDECK_UI[] PROGMEM = {\n"
     + "\n".join(rows) + "\n};\n",
     encoding="ascii",
+    newline="\n",
 )
 print(f"UI: {len(data)} bytes (gzip)")
