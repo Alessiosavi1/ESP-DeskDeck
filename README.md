@@ -1,6 +1,6 @@
 # ESP-DeskDeck v3
 
-> **Compact, DIY macro-pad + weather display** — built around an ESP32-C3 Mini.
+> **Minimal Premium** · Macro-pad fai-da-te con quattro tasti e display meteo su ESP32-C3 Mini.
 
 ESP-DeskDeck è un'alternativa fai-da-te ai macro-pad commerciali. Funge sia da **display informativo ambientale** (meteo in tempo reale su OLED) che da **macro-pad wireless a 4 tasti** configurabili via web.
 
@@ -14,15 +14,15 @@ ESP-DeskDeck è un'alternativa fai-da-te ai macro-pad commerciali. Funge sia da 
  </picture>
 </a>
 
-## Features
+## Funzionalità
 
 
 - ☁️ **Meteo real-time** via Open-Meteo API su OLED 128×32
 - 🎮 **4 tasti macro wireless** configurabili (media, shortcut, URL)
 - 🌐 **Web UI moderna** per configurazione e dashboard meteo
 - 🧠 **mDNS** — trovato automaticamente come `esp-deskdeck.local`
-- 📦 **OTA updates** — aggiorna il firmware via WiFi
-- 📟 **Animazioni fullscreen** sul web (sole, nuvole, pioggia, neve, temporale, nebbia)
+- 📦 **Aggiornamenti OTA** del firmware via Wi-Fi
+- 📟 **Paesaggio animato** con sole, nuvole, pioggia, neve, temporale e nebbia. Se attivi la riduzione del movimento nel sistema, il paesaggio resta statico.
 
 ## Hardware
 
@@ -47,11 +47,14 @@ ESP-DeskDeck è un'alternativa fai-da-te ai macro-pad commerciali. Funge sia da 
 
 ### 1. Firmware (PlatformIO — raccomandato)
 
-```bash
-# Installa PlatformIO
-pip install platformio
+Apri un terminale nella cartella che contiene `platformio.ini`. Usa Python 3.10 o successivo, preferibilmente in un ambiente virtuale. Per collegare la scheda alla rete domestica, sostituisci i segnaposto `ssid_casa` e `pass_casa` in `ESP32_Meteo_C3_IP_Version9.ino` solo nella tua copia locale. Evita di pubblicare le credenziali o i binari che le contengono.
 
-# Compila e carica
+```bash
+# Installa PlatformIO e compila senza caricare sulla scheda
+python -m pip install platformio
+pio run -e esp32-c3-dev
+
+# Solo per la prima installazione via USB, con la scheda collegata
 pio run -e esp32-c3-dev --target upload
 ```
 
@@ -70,28 +73,30 @@ Lo script trova l'ESP **automaticamente** via mDNS — niente configurazione IP!
 
 ### 3. OTA Tool (Windows)
 
-Scarica **`ESP-DeskDeck-OTA-Tool.exe`** dalla release o dalla cartella `ota-tool/` nel repo.
+Usa **`ESP-DeskDeck-OTA-Tool.exe`** nella cartella `ota-tool/` del progetto. Lascia il file in questa posizione perché possa trovare `platformio.ini`. Il comando `pio` deve essere disponibile nel PATH.
 
-Basta doppio click — si apre una UI nel browser:
+Un doppio clic apre l’interfaccia nel browser. Puoi anche avviarla dalla radice del progetto.
 
 ```bash
 # O in alternativa dalla cartella del progetto:
 ota-tool/ESP-DeskDeck-OTA-Tool.exe
 ```
 
-1. Seleziona la board
+1. Seleziona il profilo `esp32-c3-dev-ota`
 2. Inserisci IP/hostname (default: `esp-deskdeck.local`)
-3. Click su **Compila + Upload**
+3. Fai clic su **Compila + Upload**
 
-### 4. OTA Updates (via CLI)
+### 4. Aggiornamenti OTA da terminale
 
-Dopo il primo flashing via USB, puoi aggiornare via WiFi:
+Dopo la prima installazione via USB, collega il PC e la scheda alla stessa rete Wi-Fi. Verifica prima i profili disponibili con `python ota_update.py --list`. Per aggiornare il firmware scegli **uno** dei due comandi seguenti.
 
 ```bash
 pio run -e esp32-c3-dev-ota --target upload
+# In alternativa, con lo script Python
+python ota_update.py --env esp32-c3-dev-ota --ip esp-deskdeck.local
 ```
 
-Oppure dall'Arduino IDE: seleziona "ESP32-C3 OTA" e inserisci `esp-deskdeck.local`.
+Con Arduino IDE seleziona la porta di rete di `esp-deskdeck.local` quando la scheda è visibile via mDNS.
 
 ## Azioni disponibili
 
@@ -122,7 +127,15 @@ Apri [la dashboard](http://esp-deskdeck.local/) sulla rete del dispositivo oppur
 - **[Tasti](http://esp-deskdeck.local/tasti)** mostra i quattro GPIO in una griglia logica 2×2. Seleziona un tasto, scegli categoria e azione e premi **Salva tasto**. Per aprire siti inserisci un URL HTTP o HTTPS. Le bozze restano nella pagina durante una disconnessione. Le impostazioni del firmware restano in RAM fino al riavvio.
 - **Display OLED** mostra un’anteprima. Per alternare meteo e ora premi il tasto fisico assegnato a **Cambia vista**. L’orologio web usa data e ora del browser. Le altre azioni richiedono `pc_control.py`.
 
-[Dashboard mobile](docs/dashboard-390.png) · [Tasti desktop](docs/tasti-1360.png) · [Tasti mobile](docs/tasti-390.png)
+### Configurazione e viste mobili
+
+![Configurazione dei quattro tasti su desktop](docs/tasti-1360.png)
+
+| Panoramica su telefono | Configurazione su telefono |
+|---|---|
+| ![Dashboard mobile](docs/dashboard-390.png) | ![Tasti mobile](docs/tasti-390.png) |
+
+Le immagini mostrano l’interfaccia in Chromium con risposte simulate del dispositivo.
 
 ### Sviluppo e verifica
 
@@ -131,7 +144,10 @@ Lo sketch nella radice contiene il firmware. `src/main.cpp` lo include per Platf
 ```bash
 python web/pack.py
 pio run -e esp32-c3-dev -e esp32-c3-dev-ota
+python -m py_compile pc_control.py ota_update.py
 ```
+
+I comandi di compilazione senza `--target upload` non scrivono sulla scheda. Git mantiene gli a capo LF di `web/index.html` e `deskdeck_ui.h` anche su Windows.
 
 Per verificare le due viste in Chromium con risposte simulate, senza contattare la scheda, esegui dalla radice del progetto
 
