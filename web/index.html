@@ -3,7 +3,7 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
-  /><title>ESP-DeskDeck</title>
+  /><title>ESP-DeskDeck v3</title>
   <style>
     * {
       box-sizing: border-box;
@@ -1169,7 +1169,7 @@ ${a === 12 ? '<label for="url">Indirizzo web</label><input id="url" type="url" p
       }
       function settings() {
         modal(
-          "Impostazioni",
+          "Impostazioni · ESP-DeskDeck v3",
           `<form onsubmit="event.preventDefault();citySave()"><label for="city">Località meteo</label><input id="city" required maxlength="54" value="${esc(state.city)}"><p>La ricerca della città richiede Internet. I tasti funzionano sulla rete locale.</p><div id="cityErr" class="error" role="alert"></div><div class="actions"><button id="submitCity" class="primary" ${online && !busy ? "" : "disabled"}>Salva impostazioni</button></div></form>`,
         );
       }

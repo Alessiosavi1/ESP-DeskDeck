@@ -1,4 +1,4 @@
-# ESP-DeskDeck
+# ESP-DeskDeck v3
 
 > **Compact, DIY macro-pad + weather display** — built around an ESP32-C3 Mini.
 

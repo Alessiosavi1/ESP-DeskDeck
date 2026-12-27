@@ -77,6 +77,7 @@ with sync_playwright() as pw:
     assert keys["az2"] == "open_site" and keys["url2"] == target
     page.click("nav button:first-child")
     page.click(".city")
+    assert "v3" in page.title() and "v3" in page.inner_text("dialog h2")
     page.fill("#city", "La Spezia")
     page.click("#submitCity")
     page.wait_for_selector(".city:has-text('La Spezia')")
