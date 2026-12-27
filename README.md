@@ -28,7 +28,7 @@ ESP-DeskDeck è un'alternativa fai-da-te ai macro-pad commerciali. Funge sia da 
 
 | Componente | Dettagli |
 |-----------|---------|
-| ESP32‑C3 Mini | Pin modificabili in `config.h` |
+| ESP32‑C3 Mini | Pin definiti nello sketch .ino |
 | OLED 128×32 I2C | SSD1306, indirizzo 0x3C |
 | 4x pulsanti | Collegati a GND, con pull-up interni |
 
@@ -111,24 +111,39 @@ Oppure dall'Arduino IDE: seleziona "ESP32-C3 OTA" e inserisci `esp-deskdeck.loca
 | `screenshot` | Screenshot |
 | `open_site` | Apre un URL |
 
-## Web UI
+## Web UI · Minimal Premium
 
-Apri `http://esp-deskdeck.local` nel browser:
-- **`/`** — Dashboard meteo con animazioni dinamiche
-- **`/tasti`** — Configurazione dei 4 tasti macro
+![Dashboard desktop con dati di esempio](docs/dashboard-1360.png)
 
-## Struttura del progetto
 
+Apri [la dashboard](http://esp-deskdeck.local/) sulla rete del dispositivo oppure usa il suo indirizzo IP. Tutti gli elementi grafici sono locali. La ricerca della città e le nuove rilevazioni richiedono Internet. In modalità access point usa `http://192.168.4.1/`.
+
+- **Panoramica** mostra località, temperatura, vento, umidità, visibilità e data della rilevazione. Tocca la località per modificarla. Lo stato di connessione si riferisce all’ESP. Se l’orario della rilevazione resta invariato per 30 minuti nella sessione, la pagina segnala dati non aggiornati.
+- **[Tasti](http://esp-deskdeck.local/tasti)** mostra i quattro GPIO in una griglia logica 2×2. Seleziona un tasto, scegli categoria e azione e premi **Salva tasto**. Per aprire siti inserisci un URL HTTP o HTTPS. Le bozze restano nella pagina durante una disconnessione. Le impostazioni del firmware restano in RAM fino al riavvio.
+- **Display OLED** mostra un’anteprima. Per alternare meteo e ora premi il tasto fisico assegnato a **Cambia vista**. L’orologio web usa data e ora del browser. Le altre azioni richiedono `pc_control.py`.
+
+[Dashboard mobile](docs/dashboard-390.png) · [Tasti desktop](docs/tasti-1360.png) · [Tasti mobile](docs/tasti-390.png)
+
+### Sviluppo e verifica
+
+Lo sketch nella radice contiene il firmware. `src/main.cpp` lo include per PlatformIO. I due profili usano la piattaforma Espressif32 6.12.0. La pagina HTML, CSS e JavaScript è in `web/index.html`. Dopo una modifica rigenera e includi anche `deskdeck_ui.h`, usato sia da PlatformIO sia da Arduino IDE.
+
+```bash
+python web/pack.py
+pio run -e esp32-c3-dev -e esp32-c3-dev-ota
 ```
-ESP-DeskDeck/
-├── platformio.ini               # PlatformIO config (2 env: USB + OTA)
-├── ESP32_Meteo_C3_IP_Version9.ino  # Firmware main
-├── pc_control.py                # Script PC (mDNS, non serve IP)
-├── README.md
-├── LICENSE
-└── .github/workflows/
-    └── build.yml                # CI: compila su push
+
+Per verificare le due viste in Chromium con risposte simulate, senza contattare la scheda, esegui dalla radice del progetto
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python tests/ui.py
 ```
+
+Il test confronta anche la pagina compressa con il sorgente. La variabile facoltativa `CHROMIUM` indica un browser locale. Imposta `SCREENSHOTS=1` per rigenerare le immagini in `docs/`.
+
+Le route `/` e `/tasti` servono la stessa pagina gzip dalla flash. La dashboard legge `/api/meteo`, `/api/view` e `/api/tasti`. Le letture periodiche si fermano quando la scheda del browser è nascosta. Le modifiche passano da `/set` e `/setbutton` con successiva rilettura. Il client PC continua a usare `/api/events`.
 
 ## Licenza
 
