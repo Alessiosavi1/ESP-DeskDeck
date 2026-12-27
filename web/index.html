@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="it">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>ESP-DeskDeck v3</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      --bg: #101012;
+      --panel: #1b1b1e;
+      --key: #29292d;
+      --line: #343438;
+      --accent: #ffab83;
+      --muted: #b0b0b7;
+      --r: 24px;
+      background: var(--bg);
+      color: #fafafa;
+      font:
+        16px -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+      margin: 0;
+      color-scheme: dark;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      min-height: 44px;
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 12px;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button,
+    .row,
+    nav,
+    .logo,
+    .link,
+    .status,
+    .title,
+    header,
+    .stat,
+    .city,
+    .oled,
+    .clock,
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    button {
+      justify-content: center;
+      transition:
+        background 0.16s,
+        transform 0.15s,
+        color 0.16s;
+    }
+    button:hover,
+    .on {
+      background: #ffffff0d;
+      color: white;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1.25px;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.5px;
+      font-weight: 600;
+    }
+    small,
+    .muted,
+    label,
+    p {
+      color: var(--muted);
+    }
+    small {
+      font-size: 14px;
+    }
+    p {
+      line-height: 1.5;
+    }
+    #frame {
+      container-type: inline-size;
+      margin: auto;
+    }
+    .app {
+      max-width: 1160px;
+      margin: auto;
+      padding: 0 40px 30px;
+    }
+    header,
+    .title,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      height: 82px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font-weight: 650;
+      font-size: 21px;
+      letter-spacing: -0.85px;
+    }
+    .brand svg {
+      width: 34px;
+      height: 34px;
+      color: var(--accent);
+    }
+    nav {
+      gap: 4px;
+    }
+    nav button,
+    .status,
+    .link {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    nav button {
+      color: var(--muted);
+      padding: 0 17px;
+    }
+    nav .on svg,
+    .link,
+    .selected,
+    .lit {
+      color: var(--accent);
+    }
+    .status:before,
+    .led:before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #67dba2;
+      border-radius: 50%;
+    }
+    .off:before {
+      background: #fd786e;
+    }
+    .gear {
+      border: 1px solid var(--line);
+      width: 44px;
+      border-radius: 50%;
+    }
+    .title {
+      margin: 34px 0 24px;
+    }
+    .clock {
+      font-variant-numeric: tabular-nums;
+      gap: 16px;
+    }
+    .clock b {
+      font-size: 22px;
+      letter-spacing: -0.7px;
+      font-weight: 500;
+    }
+    .clock small {
+      border-right: 1px solid var(--line);
+      padding-right: 16px;
+      text-transform: capitalize;
+    }
+    .hero {
+      isolation: isolate;
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--r);
+      background: #21232c;
+      padding: 28px 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 340px;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    .city {
+      font-size: 21px;
+      font-weight: 500;
+      max-width: 80%;
+      padding: 0 5px;
+      margin-left: -5px;
+    }
+    .city span,
+    .cut {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .city svg:last-child {
+      width: 16px;
+    }
+    .temp {
+      font-size: 110px;
+      letter-spacing: -7px;
+      line-height: 1.06;
+      font-weight: 400;
+      margin: 8px 0 6px;
+    }
+    .temp sup {
+      font-size: 0.41em;
+      letter-spacing: -2px;
+      vertical-align: top;
+      display: inline-block;
+      margin-top: 0.32em;
+    }
+    .condition {
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .condition svg {
+      width: 24px;
+      height: 24px;
+    }
+    .metrics {
+      display: flex;
+      margin-top: 36px;
+    }
+    .stat {
+      gap: 12px;
+      padding: 0 28px;
+      border-right: 1px solid #ffffff36;
+    }
+    .stat:first-child {
+      padding-left: 0;
+    }
+    .stat:last-child {
+      border: 0;
+    }
+    .stat svg {
+      width: 24px;
+      height: 24px;
+    }
+    .stat small {
+      display: block;
+      color: #dedee5;
+      margin-bottom: 5px;
+    }
+    .stat strong {
+      font-size: 19px;
+      font-weight: 500;
+    }
+    .stamp {
+      position: absolute;
+      right: 30px;
+      bottom: 32px;
+      font-size: 13px;
+      color: #dddde5;
+    }
+    .lower,
+    .edit {
+      display: grid;
+      grid-template-columns: 1.85fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .panel {
+      background: var(--panel);
+      border-radius: var(--r);
+      border: 1px solid #ffffff0f;
+      padding: 18px 24px 24px;
+      min-width: 0;
+    }
+    .link {
+      margin-right: -10px;
+    }
+    .link svg {
+      width: 17px;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .key {
+      position: relative;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--key);
+      border: 1px solid #ffffff15;
+      box-shadow:
+        0 3px 0 #09090b,
+        inset 0 1px #ffffff0c;
+      min-height: 124px;
+      padding: 28px 4px 14px;
+      font-size: 14px;
+      border-radius: 15px;
+    }
+    .key:hover {
+      background: #ffffff18;
+      transform: translateY(-2px);
+    }
+    .key:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .key svg {
+      height: 29px;
+      width: 29px;
+    }
+    .key small {
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      font-size: 12px;
+    }
+    .key.selected {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--key));
+    }
+    .key em {
+      font: 12px Arial;
+      color: var(--muted);
+    }
+    .key .dirty {
+      color: var(--accent);
+    }
+    .oled {
+      background: #08090b;
+      border-radius: 13px;
+      height: 124px;
+      justify-content: center;
+      margin-top: 14px;
+      font-family: monospace;
+      color: #e3f6ff;
+      letter-spacing: 1px;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .oled span {
+      width: 188px;
+      border-bottom: 2px solid;
+      padding-bottom: 4px;
+    }
+    .oled b {
+      width: 188px;
+      font-size: 32px;
+    }
+    .oledBox h2,
+    .panel h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel h2 svg {
+      color: var(--muted);
+    }
+    .edit {
+      grid-template-columns: 1fr 1fr;
+      margin-top: 0;
+    }
+    .hardware {
+      border: 1px solid #47474a;
+      box-shadow:
+        inset 0 2px #ffffff0d,
+        0 5px #050506;
+      padding: 22px 30px 32px;
+    }
+    .hardware .keys {
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .hardware .oled {
+      height: 98px;
+      margin-top: 0;
+    }
+    .hardware .key {
+      font-size: 16px;
+      min-height: 134px;
+    }
+    .editor {
+      padding: 28px;
+    }
+    .editor h2 {
+      font-size: 23px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin: 20px 0 8px;
+    }
+    input,
+    select {
+      display: block;
+      width: 100%;
+      background: var(--key);
+      border: 1px solid var(--line);
+      font-size: 16px;
+      height: 48px;
+    }
+    option {
+      background: var(--panel);
+    }
+    .primary {
+      background: var(--accent);
+      color: #101014;
+      font-weight: bold;
+      padding: 0 18px;
+    }
+    .primary:hover {
+      color: #111;
+      background: color-mix(in srgb, var(--accent), white 16%);
+    }
+    button:disabled {
+      opacity: 0.52;
+      cursor: default;
+    }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .summary {
+      margin-top: 20px;
+      padding: 16px 0;
+      border-block: 1px solid var(--line);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .error {
+      color: #ff998b;
+      margin-top: 8px;
+    }
+    dialog {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: inherit;
+      border-radius: var(--r);
+      width: min(440px, 100%);
+      padding: 22px 26px 28px;
+      max-height: 92dvh;
+    }
+    dialog::backdrop {
+      background: #0009;
+    }
+    dialog p {
+      margin: 14px 0;
+    }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #eeeef1;
+      color: #141418;
+      font-size: 15px;
+      border-radius: 14px;
+      padding: 15px 20px;
+      width: max-content;
+      max-width: 90%;
+      z-index: 5;
+      pointer-events: none;
+    }
+    #toast:empty {
+      display: none;
+    }
+    @container (max-width:980px) {
+      .app {
+        padding: 0 22px 24px;
+      }
+      .lower {
+        grid-template-columns: 1fr;
+      }
+      .stamp {
+        position: static;
+        margin-top: 16px;
+      }
+      .panel {
+        padding: 16px;
+      }
+      .brand {
+        font-size: 18px;
+      }
+      nav button {
+        padding: 0 10px;
+      }
+    }
+    @container (max-width:760px) {
+      .app {
+        padding: 0 16px 22px;
+      }
+      header {
+        height: auto;
+        flex-wrap: wrap;
+        padding-top: 12px;
+        gap: 10px;
+      }
+      nav {
+        width: 100%;
+        order: 3;
+      }
+      nav button {
+        flex: 1;
+        margin-bottom: 10px;
+      }
+      .status {
+        font-size: 12px;
+        padding: 0 3px;
+        gap: 5px;
+      }
+      .brand {
+        gap: 6px;
+        font-size: 17px;
+      }
+      .brand svg {
+        width: 27px;
+      }
+      .title {
+        margin: 20px 0 16px;
+      }
+      h1 {
+        font-size: 23px;
+      }
+      .clock {
+        flex-direction: column-reverse;
+        gap: 2px;
+        align-items: end;
+      }
+      .clock small {
+        border: 0;
+        padding: 0;
+        font-size: 12px;
+      }
+      .clock b {
+        font-size: 18px;
+      }
+      .hero {
+        padding: 18px 20px 22px;
+        min-height: 318px;
+      }
+      .temp {
+        font-size: 76px;
+        margin: 14px 0;
+      }
+      .city,
+      .condition {
+        font-size: 17px;
+      }
+      .metrics {
+        justify-content: space-between;
+      }
+      .stat {
+        padding: 0;
+        gap: 4px;
+        border: none;
+        align-items: start;
+        flex-direction: column;
+      }
+      .stat small {
+        font-size: 13px;
+        margin: 2px 0 4px;
+      }
+      .stat svg {
+        width: 20px;
+        height: 20px;
+      }
+      .stat strong {
+        font-size: 16px;
+      }
+      .lower,
+      .edit {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .keys,
+      .hardware .keys {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .key,
+      .hardware .key {
+        min-height: 94px;
+        gap: 7px;
+        padding-top: 22px;
+        font-size: 14px;
+      }
+      .key svg {
+        width: 24px;
+        height: 24px;
+      }
+      .hardware .oled {
+        height: 80px;
+      }
+      .hardware {
+        padding-bottom: 22px;
+      }
+      .panel h2 {
+        font-size: 17px;
+      }
+    }
+    @container (max-width:380px) {
+      .app {
+        padding-inline: 10px;
+      }
+      .status {
+        font-size: 11px;
+      }
+      .row {
+        gap: 5px;
+      }
+      .brand {
+        font-size: 15px;
+      }
+      .gear {
+        border: 0;
+      }
+      .hero {
+        padding-inline: 14px;
+      }
+      .panel h2 svg {
+        display: none;
+      }
+      .clock small {
+        max-width: 112px;
+        text-align: right;
+      }
+    }
+    @media (max-width: 760px) {
+      dialog {
+        margin: auto 0 0;
+        width: 100%;
+        max-width: none;
+        border-radius: 20px 20px 0 0;
+      }
+    }
+    @keyframes rise {
+      from {
+        opacity: 0.3;
+        transform: translateY(7px);
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .temp,
+      dialog[open],
+      .selected svg,
+      #toast:not(:empty) {
+        animation: rise 0.26s ease-out;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+    @container (max-width:760px) {
+      .clock small {
+        text-transform: none;
+      }
+      .clock small:first-letter {
+        text-transform: uppercase;
+      }
+      .hero .condition {
+        text-shadow: 0 1px 3px #151525;
+      }
+    }
+
+    .pulse {
+      border-color: var(--accent);
+      transform: translateY(2px);
+    }
+    .status {
+      padding: 0 6px;
+    }
+    #frame:empty::after {
+      content: "Connessione a ESP-DeskDeck…";
+      display: block;
+      text-align: center;
+      padding: 20vh 0;
+    }
+    @container (max-width:420px) {
+      .actions {
+        gap: 4px;
+      }
+      .actions button {
+        padding: 0 10px;
+      }
+    }
+  </style>
+  <body>
+    <div id="frame"></div>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="status"></div>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        paths = {
+          home: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+          keys: "M2 5h20v14H2z M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8",
+          gear: "M10 2h4l.7 2.6 2 .9 2.6-1.1 2.1 3.5-2 2.1v4l2 2.1-2.1 3.5-2.6-1.1-2 .9L14 22h-4l-.7-2.6-2-.9-2.6 1.1-2.1-3.5 2-2.1v-4l-2-2.1 2.1-3.5 2.6 1.1 2-.9Z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0",
+          pin: "M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+          arrow: "M4 12h16m-6-6 6 6-6 6",
+          down: "M6 9l6 6 6-6",
+          x: "M5 5l14 14M19 5 5 19",
+          wind: "M2 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M4 16h10a3 3 0 1 1-3 3",
+          drop: "M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13Z",
+          eye: "M2 12Q12-3 22 12 12 27 2 12z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+          sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
+          cloud: "M6 17a4 4 0 0 1 0-8A6 6 0 0 1 18 9a4 4 0 0 1 0 8Z",
+          snow: "M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3",
+          fog: "M3 6h13M6 10h15M3 14h14M8 18h13",
+          bolt: "M14 2 4 14h7l-1 8 10-12h-7z",
+          screen: "M2 4h20v13H2z M8 21h8M12 17v4",
+          play: "M4 5l10 7-10 7z M17 6v12M21 6v12",
+          next: "M5 5l11 7-11 7zM19 5v14",
+          prev: "M19 5 8 12l11 7zM5 5v14",
+          copy: "M9 9h12v12H9zM5 15H3V3h12v2",
+          paste: "M8 5H4v16h16V5h-4M8 3h8v4H8z",
+          undo: "M9 5l-6 6 6 6M3 11h11q7 0 7 8",
+          web: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
+          shot: "M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M8 9h8v6H8z",
+          style:
+            "M3 3h8v14a4 4 0 0 1-8 0zM11 8l5-5 5 5-10 10M15 14h6v7H7M7 17h.1",
+        };
+      paths.rain = paths.cloud + "M7 20l-1 2M13 20l-1 2M19 20l-1 2";
+      [
+        "M15 9q3 3 0 6M18 6q6 6 0 12",
+        "M15 9q3 3 0 6",
+        "M16 9l6 6M16 15l6-6",
+      ].forEach((v, i) => (paths["v" + i] = "M2 9h4l6-5v16l-6-5H2z" + v));
+      const icon = (n) =>
+          '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+          paths[n] +
+          '"/></svg>',
+        logo =
+          '<svg viewBox="0 0 32 32" aria-hidden="true" style="stroke:none;fill:currentColor"><rect x="1" y="2" width="30" height="10" rx="4"/>' +
+          [1, 9, 17, 25]
+            .map(
+              (x) =>
+                '<rect x="' + x + '" y="15" width="6" height="15" rx="3"/>',
+            )
+            .join("") +
+          "</svg>";
+      const types = [
+          "Multimedia",
+          "Volume",
+          "Scorciatoie da tastiera",
+          "Siti web",
+          "Display OLED",
+          "Sistema",
+        ],
+        acts = [
+          ["Cambia vista", "screen", 4, "display_toggle"],
+          ["Play / Pausa", "play", 0, "media_play"],
+          ["Successiva", "next", 0, "media_next"],
+          ["Precedente", "prev", 0, "media_prev"],
+          ["Volume su", "v0", 1, "media_vol_up"],
+          ["Volume giù", "v1", 1, "media_vol_down"],
+          ["Muto", "v2", 1, "media_mute"],
+          ["Copia", "copy", 2, "ctrl_c", "Ctrl + C"],
+          ["Incolla", "paste", 2, "ctrl_v", "Ctrl + V"],
+          ["Annulla", "undo", 2, "ctrl_z", "Ctrl + Z"],
+          ["Desktop", "screen", 5, "win_d", "Win + D"],
+          ["Screenshot", "shot", 5, "screenshot", "Win + Shift + S"],
+          ["Apri sito", "web", 3, "open_site"],
+        ];
+      const weather = [
+        ["Sereno", "sun"],
+        ["Nuvoloso", "cloud"],
+        ["Pioggia", "rain"],
+        ["Neve", "snow"],
+        ["Nebbia", "fog"],
+        ["Temporale", "bolt"],
+        ["Meteo assente", "x"],
+      ];
+      function scene(code) {
+        if (code === 0) return 0;
+        if (code >= 1 && code <= 3) return 1;
+        if (code >= 45 && code <= 48) return 4;
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 2;
+        if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return 3;
+        if (code >= 95 && code <= 99) return 5;
+        return 6;
+      }
+      let state = { city: "—", keys: [] },
+        draft = [],
+        meteo = {},
+        mode = false,
+        online = false,
+        busy = false,
+        reading = false,
+        w = 6,
+        k = 0,
+        timer,
+        poll,
+        nextWeather = 0,
+        nextView = 0,
+        lastReadingChange = Date.now(),
+        stale = false,
+        generation = 0;
+      let editing = location.pathname === "/tasti";
+      function navigate(page) {
+        if (busy || editing === (page === "tasti")) return;
+        editing = page === "tasti";
+        history.pushState({ k }, "", editing ? "/tasti" : "/");
+        render();
+        scrollTo(0, 0);
+      }
+      window.onpopstate = (e) => {
+        editing = location.pathname === "/tasti";
+        k = e.state?.k ?? 0;
+        render();
+      };
+      window.onbeforeunload = (e) => {
+        if (busy || draft.some((_, i) => dirty(i))) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      };
+      async function request(path, json = true, timeout = 6000) {
+        const controller = new AbortController(),
+          limit = setTimeout(() => controller.abort(), timeout);
+        try {
+          const response = await fetch(path, {
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          if (!response.ok) throw Error("HTTP " + response.status);
+          if (json) return await response.json();
+          if ((await response.text()).trim() !== "OK")
+            throw Error("Risposta inattesa");
+        } finally {
+          clearTimeout(limit);
+        }
+      }
+      function decodeKeys(data) {
+        return [0, 1, 2, 3].map((i) => {
+          const a = acts.findIndex((x) => x[3] === data["az" + i]);
+          if (a < 0) throw Error("Azione sconosciuta");
+          return { a, url: data["url" + i] || "" };
+        });
+      }
+      function updateWeather(data) {
+        // Open-Meteo provides city-local time without a UTC offset.
+        // Measure how long the same reading has been observed in this session.
+        if (data.time !== meteo.time || data.citta !== meteo.citta)
+          lastReadingChange = Date.now();
+        stale =
+          Boolean(data.time) && Date.now() - lastReadingChange >= 30 * 60000;
+        meteo = data;
+        state.city = data.citta || "—";
+        w = Number.isFinite(data.temp) ? scene(data.weathercode) : 6;
+        nextWeather = Date.now() + 60000;
+      }
+      function schedule() {
+        clearTimeout(poll);
+        if (!document.hidden)
+          poll = setTimeout(refresh, !online ? 8000 : editing ? 1500 : 5000);
+      }
+      document.addEventListener("visibilitychange", () => {
+        clearTimeout(poll);
+        if (!document.hidden) refresh();
+      });
+      async function refresh() {
+        if (reading || busy || document.hidden) return;
+        reading = true;
+        try {
+          const revision = generation;
+          const full = !online || Date.now() >= nextWeather;
+          const wasStale = stale;
+          const view = full
+            ? await request("/api/meteo")
+            : !editing || Date.now() >= nextView
+              ? await request("/api/view")
+              : null;
+          const buttons = editing || full ? await request("/api/tasti") : null;
+          if (busy || generation !== revision) return;
+          const incoming = buttons ? decodeKeys(buttons) : state.keys;
+          const changed =
+            JSON.stringify(incoming) !== JSON.stringify(state.keys);
+          const redraw =
+            !online ||
+            (!editing &&
+              (changed ||
+                (full && JSON.stringify(view) !== JSON.stringify(meteo))));
+          if (full) updateWeather(view);
+          if (view) {
+            mode = view.vista_display === "ORA";
+            nextView = Date.now() + 5000;
+          }
+          if (changed) {
+            draft = incoming.map((key, i) =>
+              draft[i] && dirty(i) ? draft[i] : { ...key },
+            );
+            state.keys = incoming;
+          }
+          online = true;
+          if ((redraw || wasStale !== stale) && (!editing || !$("editor")))
+            render();
+          else {
+            if ($("status")) {
+              $("status").textContent = "Connesso";
+              $("status").classList.remove("off");
+            }
+            if (editing && (redraw || changed)) editor();
+            if ($("view"))
+              $("view").innerHTML = (mode ? "Ora" : "Meteo") + icon("down");
+            clock();
+          }
+          if (editing && buttons)
+            state.keys.forEach((_, i) => {
+              if (buttons["pulse" + i]) {
+                const el = $("keys").children[i];
+                el.classList.add("pulse");
+                setTimeout(() => el.classList.remove("pulse"), 350);
+              }
+            });
+        } catch {
+          if (busy) return;
+          online = false;
+          if (!state.keys.length) {
+            $("frame").innerHTML =
+              '<div class="app"><div class="title"><h1>ESP-DeskDeck</h1></div><p>Dispositivo non raggiungibile. Verifica la rete locale.</p><button class="primary" onclick="refresh()">Riprova</button></div>';
+          } else if (editing) {
+            $("status").textContent = "Disconnesso";
+            $("status").classList.add("off");
+            clock();
+            sync();
+          } else render();
+        } finally {
+          reading = false;
+          schedule();
+        }
+      }
+
+      const dirty = (i) =>
+          JSON.stringify(draft[i]) !== JSON.stringify(state.keys[i]),
+        esc = (s) =>
+          s
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll('"', "&quot;"),
+        opt = (i, s, v) =>
+          '<option value="' +
+          i +
+          '" ' +
+          (i === v ? "selected" : "") +
+          ">" +
+          s +
+          "</option>";
+      function toast(s) {
+        clearTimeout(timer);
+        $("toast").textContent = s;
+        timer = setTimeout(() => ($("toast").textContent = ""), 2900);
+      }
+      function clock() {
+        if (!$("clock")) return;
+        let d = new Date(),
+          date = d.toLocaleDateString("it-IT", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          }),
+          time = d.toTimeString().slice(0, 8);
+        $("clock").innerHTML =
+          "<small>" + date + "</small><b>" + time.slice(0, 5) + "</b>";
+        $("oled").innerHTML = online
+          ? '<span class="cut">' +
+            (mode ? d.toLocaleDateString("it-IT") : esc(state.city)) +
+            "</span><b>" +
+            (mode
+              ? time
+              : (Number.isFinite(meteo.temp) ? meteo.temp.toFixed(1) : "--.-") +
+                " C") +
+            "</b>"
+          : "Disconnesso";
+      }
+      setInterval(clock, 1000);
+      function keys() {
+        return (editing ? draft : state.keys)
+          .map(
+            ({ a }, i) =>
+              '<button class="key ' +
+              (editing && i === k ? "selected" : "") +
+              '" onclick="choose(' +
+              i +
+              ')" aria-label="Tasto ' +
+              (i + 1) +
+              " · " +
+              acts[a][0] +
+              '" ' +
+              (editing ? 'aria-pressed="' + (k === i) + '"' : "") +
+              "><small>0" +
+              (i + 1) +
+              "</small>" +
+              icon(acts[a][1]) +
+              acts[a][0] +
+              (editing
+                ? dirty(i)
+                  ? '<em class="dirty">Da salvare</em>'
+                  : "<em>Configurato</em>"
+                : "") +
+              "</button>",
+          )
+          .join("");
+      }
+      function choose(i) {
+        if (busy) return;
+        k = i;
+        if (editing) {
+          $("keys").innerHTML = keys();
+          editor();
+          $("keys").children[k].focus({ preventScroll: true });
+        } else navigate("tasti");
+      }
+      function render() {
+        const [name, ic] = weather[w],
+          temp = Math.round(meteo.temp),
+          ok = online && Number.isFinite(meteo.temp) && w !== 6,
+          oled = '<div class="oled" id="oled"></div>';
+        const metric = (n, unit) =>
+          Number.isFinite(n)
+            ? n.toLocaleString("it-IT", { maximumFractionDigits: 1 }) + unit
+            : "—";
+        $("frame").innerHTML =
+          `<div class="app"><header><div class="brand">${logo}ESP-DeskDeck</div><nav><button class="${editing ? "" : "on"}" onclick="navigate('')">${icon("home")}Panoramica</button><button class="${editing ? "on" : ""}" onclick="navigate('tasti')">${icon("keys")}Tasti</button></nav><div class="row"><span id="status" class="status ${online ? "" : "off"}">${online ? "Connesso" : "Disconnesso"}</span><button class="gear" aria-label="Impostazioni" onclick="settings()">${icon("gear")}</button></div></header>
+<main><div class="title"><h1>${editing ? "Configura tasti" : "Panoramica"}</h1><div id="clock" class="clock"></div></div>
+${
+  editing
+    ? `<div class="edit"><section class="panel hardware">${oled}<div class="keys" id="keys">${keys()}</div></section><section class="panel editor" id="editor"></section></div>`
+    : `<section class="hero"><canvas id="art" aria-hidden="true"></canvas><div><button class="city" onclick="settings()" aria-label="Modifica località">${icon("pin")}<span>${esc(state.city)}</span>${icon("down")}</button><div class="temp">${ok ? temp : "–"}<sup>°C</sup></div><div class="condition">${ok ? icon(ic) + name : online ? "Meteo non disponibile" : "Dispositivo disconnesso"}</div></div>
+<div class="metrics">${[
+        ["wind", "Vento", metric(meteo.windspeed_kmh, " km/h")],
+        ["drop", "Umidità", metric(meteo.humidity, "%")],
+        ["eye", "Visibilità", metric(meteo.visibility_km, " km")],
+      ]
+        .map(
+          ([i, n, v]) =>
+            '<div class="stat">' +
+            icon(i) +
+            "<div><small>" +
+            n +
+            "</small><strong>" +
+            (ok ? v : "—") +
+            "</strong></div></div>",
+        )
+        .join("")}</div>
+<span class="stamp">${ok && meteo.time ? (stale ? "Dati non aggiornati · " : "Rilevamento · ") + esc(meteo.time.replace("T", " ")) : ""}</span></section>
+<div class="lower"><section class="panel"><div class="row"><h2>${icon("keys")}Tasti rapidi</h2><button class="link" onclick="navigate('tasti')">Configura ${icon("arrow")}</button></div><div class="keys">${keys()}</div></section>
+<section class="panel oledBox"><div class="row"><h2>${icon("screen")}Display OLED</h2><button class="link" id="view" onclick="displayHelp()">${online ? (mode ? "Ora" : "Meteo") : "Offline"} ${icon("down")}</button></div>${oled}</section></div>`
+}
+</main></div>`;
+        clock();
+        if (editing) editor();
+        observeArt();
+        schedule();
+      }
+      function editor() {
+        let { a, url } = draft[k],
+          cat = acts[a][2];
+        $("editor").innerHTML =
+          `<div class="row"><h2>Tasto 0${k + 1}</h2><small>GPIO ${k}</small></div>
+<label for="cat">Categoria</label><select id="cat" onchange="change(acts.findIndex(x=>x[2]===+this.value),'cat')">${types.map((n, i) => opt(i, n, cat)).join("")}</select>
+<label for="action">Azione</label><select id="action" onchange="change(+this.value,'action')">${acts.map(([n, , c], i) => (c === cat ? opt(i, n, a) : "")).join("")}</select>
+${a === 12 ? '<label for="url">Indirizzo web</label><input id="url" type="url" placeholder="https://esempio.it" value="' + esc(url) + '" oninput="draft[k].url=this.value;sync()">' : ""}
+<div id="error" class="error" role="alert"></div><div class="summary"><small>Anteprima · ${a ? "PC con pc_control.py" : "OLED locale"}</small><div id="result"></div></div>
+<div class="actions"><button id="cancel" onclick="draft[k]={...state.keys[k]};choose(k)">Annulla</button><button id="save" class="primary" onclick="save()">Salva tasto</button></div>`;
+        sync();
+      }
+      function change(a, id) {
+        draft[k] = { a, url: a === 12 ? state.keys[k].url : "" };
+        editor();
+        $(id).focus({ preventScroll: true });
+      }
+      function sync() {
+        for (const id of ["cat", "action", "url", "cancel"])
+          if ($(id)) $(id).disabled = busy;
+        let { a, url } = draft[k];
+        $("keys").innerHTML = keys();
+        $("result").textContent =
+          a === 0
+            ? "Alterna meteo e ora"
+            : acts[a][0] +
+              (a === 12 ? " " + url : acts[a][4] ? " · " + acts[a][4] : "");
+        $("error").textContent = online
+          ? ""
+          : "Riconnetti il dispositivo per salvare.";
+        $("save").disabled = busy || !online || !dirty(k);
+        $("cancel").disabled = busy || !dirty(k);
+      }
+      async function save() {
+        let d = draft[k];
+        if (busy || !online) return;
+        if (d.a === 12) {
+          try {
+            let u = new URL(d.url);
+            if (!["http:", "https:"].includes(u.protocol)) throw 0;
+          } catch {
+            $("error").textContent =
+              "Inserisci un indirizzo completo con https:// o http://.";
+            $("url").focus();
+            return;
+          }
+        }
+        const idx = k;
+        busy = true;
+        generation++;
+        sync();
+        $("save").textContent = "Salvataggio…";
+        try {
+          const query = new URLSearchParams({
+            idx,
+            az: acts[d.a][3],
+            url: d.url,
+          });
+          await request("/setbutton?" + query, false);
+          const result = decodeKeys(await request("/api/tasti"))[idx];
+          if (result.a !== d.a || result.url !== d.url) throw Error();
+          state.keys[idx] = result;
+          toast("Tasto " + (idx + 1) + " salvato");
+        } catch {
+          toast(
+            "Salvataggio non confermato. Verifica la connessione e riprova.",
+          );
+        } finally {
+          busy = false;
+          if (editing) editor();
+          else render();
+          schedule();
+        }
+      }
+      function settings() {
+        modal(
+          "Impostazioni · ESP-DeskDeck v3",
+          `<form onsubmit="event.preventDefault();citySave()"><label for="city">Località meteo</label><input id="city" required maxlength="54" value="${esc(state.city)}"><p>La ricerca della città richiede Internet. I tasti funzionano sulla rete locale.</p><div id="cityErr" class="error" role="alert"></div><div class="actions"><button id="submitCity" class="primary" ${online && !busy ? "" : "disabled"}>Salva impostazioni</button></div></form>`,
+        );
+      }
+      async function citySave() {
+        const name = $("city").value.trim(),
+          button = $("submitCity"),
+          err = $("cityErr");
+        if (!name || /[&#?+]/.test(name)) {
+          err.textContent = "Scrivi un nome di città senza &, #, + o ?.";
+          return;
+        }
+        if (busy || !online) return;
+        busy = true;
+        generation++;
+        button.disabled = true;
+        button.textContent = "Ricerca…";
+        err.textContent = "";
+        try {
+          // /set acknowledges before geocoding. The next request waits for the ESP.
+          await request("/set?" + new URLSearchParams({ city: name }), false);
+          const data = await request("/api/meteo", true, 40000);
+          if (
+            data.citta === state.city &&
+            name.toLowerCase() !== state.city.toLowerCase()
+          )
+            throw Error();
+          updateWeather(data);
+          $("dialog").close();
+          render();
+          toast("Località configurata · " + state.city);
+        } catch {
+          err.textContent =
+            "Località non confermata. Controlla il nome e la connessione Internet.";
+          if (!$("dialog").open) toast(err.textContent);
+        } finally {
+          busy = false;
+          button.disabled = false;
+          button.textContent = "Salva impostazioni";
+          schedule();
+        }
+      }
+      function displayHelp() {
+        const i = state.keys.findIndex((key) => key.a === 0);
+        modal(
+          "Display OLED",
+          "<p>" +
+            (i < 0
+              ? "Assegna “Cambia vista” a un tasto per alternare meteo e ora."
+              : "Premi il tasto fisico " +
+                (i + 1) +
+                " per alternare meteo e ora. L’anteprima usa l’orologio del browser.") +
+            '</p><button class="primary" onclick="openDisplayKey()">Configura tasto</button>',
+        );
+      }
+      function openDisplayKey() {
+        $("dialog").close();
+        choose(
+          Math.max(
+            0,
+            state.keys.findIndex((key) => key.a === 0),
+          ),
+        );
+      }
+
+      function modal(title, content) {
+        $("dialog").innerHTML =
+          '<div class="row"><h2>' +
+          title +
+          '</h2><button aria-label="Chiudi" onclick="$(\'dialog\').close()">' +
+          icon("x") +
+          "</button></div>" +
+          content;
+        $("dialog").showModal();
+      }
+      let ro, raf;
+      function observeArt() {
+        ro?.disconnect();
+        cancelAnimationFrame(raf);
+        if (!$("art")) return;
+        ro = new ResizeObserver(() => paint($("art")));
+        ro.observe($("art"));
+      }
+      function paint(c) {
+        if (!c) return;
+        cancelAnimationFrame(raf);
+        let W = c.clientWidth,
+          H = c.clientHeight,
+          d = Math.min(devicePixelRatio, 2),
+          m = W < 620,
+          q = online ? w : 6,
+          x = W * (m ? 0.78 : 0.735),
+          y = H * (m ? 0.31 : 0.32),
+          r = Math.min(W * 0.095, H * 0.153),
+          seed = 328;
+        const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+          g = c.getContext("2d");
+        c.width = W * d;
+        c.height = H * d;
+        g.scale(d, d);
+        function rect(color, X, Y, a, h) {
+          g.fillStyle = color;
+          g.fillRect(X, Y, a, h);
+        }
+        function dot(color, X, Y, R) {
+          g.beginPath();
+          g.arc(X, Y, R, 0, Math.PI * 2);
+          g.fillStyle = color;
+          g.fill();
+        }
+        function line(color, pts, width = 1, fill = false) {
+          g.beginPath();
+          for (let i = 0; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+          if (fill) {
+            g.fillStyle = color;
+            g.fill();
+          } else {
+            g.strokeStyle = color;
+            g.lineWidth = width;
+            g.stroke();
+          }
+        }
+        function grad(X, Y, a, h, colors) {
+          let v = g.createLinearGradient(X, Y, a, h);
+          colors.forEach((s, i) => v.addColorStop(i / (colors.length - 1), s));
+          return v;
+        }
+        if (q === 6) {
+          rect("#202129", 0, 0, W, H);
+        } else {
+          let sky = [
+            ["#544962", "#e58b77", "#ffd393"],
+            ["#464e68", "#99a0b6", "#ffcead"],
+            ["#22293e", "#536780", "#a6bace"],
+            ["#626e86", "#aabed5", "#edf6ff"],
+            ["#5b6374", "#a2aab5", "#e7e2da"],
+            ["#1b1b39", "#4e476e", "#b291ba"],
+          ][q];
+          rect(grad(0, -38, 0, H * 0.63, sky), 0, 0, W, H);
+          if (q < 2) {
+            let halo = g.createRadialGradient(x, y, 0, x, y, r * 3.6);
+            halo.addColorStop(0, "#ffecabb5");
+            halo.addColorStop(1, "#ffb97200");
+            rect(halo, 0, 0, W, H);
+            dot("#fff4ca", x, y, r);
+            for (let i = 0; i < 60; i++) {
+              let X = rand() * W,
+                Y = rand() * H * 0.48,
+                L = 15 + rand() * 164;
+              line(
+                "#ffdfbd38",
+                [
+                  X,
+                  Y,
+                  X + L * 0.4,
+                  Y - rand() * 3,
+                  X + L,
+                  Y + 1,
+                  X + L * 0.7,
+                  Y + 1,
+                ],
+                1,
+                true,
+              );
+            }
+          }
+          function ridge(h, amp, f, color, trees = 0, base = 1) {
+            let pts = [0, H * base],
+              last = 0;
+            for (let j = 0; j <= W; j++) {
+              let u = j / W;
+              last = last * 0.92 + rand() * 1.7 - 0.85;
+              let Y =
+                H *
+                  (h +
+                    amp *
+                      (Math.sin(u * 11 + f) * 0.65 +
+                        Math.cos(u * 19 - f) * 0.32 +
+                        Math.sin(u * 34 + f) * 0.2 +
+                        Math.cos(u * 65 + f) * 0.07)) +
+                last;
+              pts.push(j, Y);
+              if (trees && rand() < 0.49) {
+                let t =
+                  trees * (0.14 + rand() ** 3) * (0.5 + Math.abs(u - 0.7));
+                for (let a = 0; a < 4; a++) {
+                  let side = t * (0.07 + a * 0.024);
+                  line(
+                    color,
+                    [
+                      j - side,
+                      Y - t * (0.43 - a * 0.17),
+                      j,
+                      Y - t * (1 - a * 0.22),
+                      j + side,
+                      Y - t * (0.43 - a * 0.17),
+                    ],
+                    1,
+                    true,
+                  );
+                }
+              }
+            }
+            pts.push(W, H * base);
+            line(color, pts, 1, true);
+          }
+          let colors =
+            q < 2
+              ? ["#c27971", "#955766", "#5f4158", "#3d3349", "#25253a"]
+              : ["#8890a3", "#68758d", "#47546d", "#333b55", "#232c40"];
+          ridge(0.462, 0.075, 1.3, colors[0]);
+          ridge(0.51, 0.083, 5, colors[1]);
+          ridge(0.568, 0.105, -0.2, colors[2], 6);
+          ridge(0.625, 0.068, -2.1, colors[3], 12);
+          let shore = H * 0.704;
+          rect(
+            grad(0, shore, 0, H, [
+              q < 2 ? "#e59279" : "#8893aa",
+              "#493d57",
+              "#191c2b",
+            ]),
+            0,
+            shore,
+            W,
+            H - shore,
+          );
+          for (let i = 0; i < 800; i++) {
+            let Y = rand() * (H - shore),
+              X = rand() * W;
+            rect(
+              Math.abs(X - x) < rand() * (40 + Y * 0.35) && q < 2
+                ? "#ffdda0aa"
+                : "#18192b35",
+              X,
+              shore + Y,
+              rand() * 25,
+              0.4 + rand(),
+            );
+          }
+          ridge(0.83, 0.145, -0.3, colors[4], 27);
+          ridge(0.96, 0.23, -1.45, "#141623", 66);
+          if (!q)
+            for (let [u, v, s] of [
+              [0.577, 0.25, 7],
+              [0.61, 0.215, 5],
+              [0.6, 0.295, 4],
+              [0.88, 0.18, 4],
+              [0.9, 0.215, 6],
+            ]) {
+              let X = u * W,
+                Y = v * H;
+              line(
+                "#593747",
+                [
+                  X - s,
+                  Y - 2,
+                  X - 2,
+                  Y - 1,
+                  X,
+                  Y + 1,
+                  X + 2,
+                  Y - 2,
+                  X + s,
+                  Y - 4,
+                ],
+                1.2,
+              );
+            }
+          if (q === 3 || q === 4)
+            rect(q === 4 ? "#dce4ec77" : "#bde3ff38", 0, 0, W, H);
+          let im = g.getImageData(0, 0, c.width, c.height);
+          for (let i = 0; i < im.data.length; i += 4) {
+            let a = rand() * 10 - 5;
+            for (let j = 0; j < 3; j++) im.data[i + j] += a;
+          }
+          g.putImageData(im, 0, 0);
+        }
+        let frozen = document.createElement("canvas");
+        frozen.width = c.width;
+        frozen.height = c.height;
+        frozen.getContext("2d").drawImage(c, 0, 0);
+        let start = performance.now(),
+          motion =
+            !matchMedia("(prefers-reduced-motion: reduce)").matches && q !== 6;
+        function tick(now) {
+          let t = motion ? Math.min(1, (now - start) / 4000) : 1;
+          seed = 248;
+          g.drawImage(frozen, 0, 0, W, H);
+          if (q === 0) {
+            g.globalAlpha = Math.sin(t * Math.PI) * 0.14;
+            dot("#fff5cc", x, y, r + 12 * t);
+            g.globalAlpha = 1;
+          }
+          if ([1, 2, 4, 5].includes(q))
+            for (let i = 0; i < 38; i++) {
+              let X = rand() * W + t * 40,
+                Y = rand() * H * (q === 4 ? 0.9 : 0.48),
+                R = 35 + rand() * 110;
+              g.save();
+              g.translate(X, Y);
+              g.scale(1, q === 4 ? 0.12 : 0.29);
+              let a = g.createRadialGradient(0, 0, 0, 0, 0, R);
+              a.addColorStop(0, q === 5 ? "#16122c91" : "#dce2f093");
+              a.addColorStop(1, "#dbe2ef00");
+              dot(a, 0, 0, R);
+              g.restore();
+            }
+          if ([2, 3, 5].includes(q))
+            for (let i = 0; i < 168; i++) {
+              let X = rand() * W,
+                Y = (rand() * H + t * (q === 3 ? 136 : 820)) % H;
+              if (q === 3)
+                dot(
+                  "#ffffffbc",
+                  X + 8 * Math.sin(i + t * 6),
+                  Y,
+                  0.6 + rand() * 1.8,
+                );
+              else
+                line(
+                  "#ddeeff66",
+                  [X - Y * 0.22, Y, X - Y * 0.22 - 3, Y + 14],
+                  0.7,
+                );
+            }
+          if (q === 5) {
+            g.globalAlpha = 0.6 + 0.35 * Math.cos(t * 12);
+            line(
+              "#fffaff",
+              [
+                x + 26,
+                0,
+                x - 3,
+                58,
+                x + 9,
+                60,
+                x - 15,
+                92,
+                x - 5,
+                90,
+                x - 27,
+                142,
+              ],
+              2,
+            );
+            g.globalAlpha = 1;
+          }
+          {
+            rect(
+              grad(0, 0, W * (m ? 0.77 : 0.68), 0, [
+                "#10101bde",
+                "#11111db0",
+                "#12132000",
+              ]),
+              0,
+              0,
+              W,
+              H,
+            );
+            rect(
+              grad(0, H * 0.5, 0, H, ["#11131e00", "#10121df2"]),
+              0,
+              0,
+              W,
+              H,
+            );
+          }
+          if (t < 1) raf = requestAnimationFrame(tick);
+        }
+        tick(start);
+      }
+
+      refresh();
+    </script>
+  </body>
+</html>
